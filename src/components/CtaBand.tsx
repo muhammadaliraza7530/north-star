@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle } from "lucide-react";
+import { Calculator, MessageCircle } from "lucide-react";
+import { openCostCalculator } from "@/components/CostCalculator";
 import { site } from "@/lib/site-data";
 import { Reveal } from "@/components/ui-bits";
 
@@ -28,6 +29,14 @@ export function CtaBand() {
                 >
                   Request a Quote
                 </Link>
+                <button
+                  type="button"
+                  onClick={openCostCalculator}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-primary/10 px-7 py-3.5 text-xs font-bold uppercase tracking-[0.16em] text-primary transition-colors hover:bg-primary/20 sm:w-auto"
+                >
+                  <Calculator className="h-4 w-4" />
+                  Cost Calculator
+                </button>
                 <a
                   href={site.whatsapp}
                   target="_blank"
