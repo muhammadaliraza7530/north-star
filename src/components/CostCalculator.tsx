@@ -39,13 +39,13 @@ const COMMERCIAL_SCOPES: { id: CommercialScopeId; label: string }[] = [
 ];
 
 const RESIDENTIAL_PRESETS: ResidentialPlotPreset[] = [
-  { label: "3.5 Marla", area: 1430, grey: 2800, finishing: 3500 },
-  { label: "5 Marla", area: 1900, grey: 2800, finishing: 3500 },
-  { label: "7 Marla", area: 2450, grey: 2850, finishing: 3500 },
-  { label: "10 Marla", area: 2900, grey: 2900, finishing: 3800 },
-  { label: "12 Marla", area: 3500, grey: 2800, finishing: 3700 },
-  { label: "1 Kanal", area: 5000, grey: 2750, finishing: 3300 },
-  { label: "2 Kanal", area: 7800, grey: 2750, finishing: 3300 },
+  { label: "3.5 Marla", area: 1430, grey: 3400, finishing: 3400 },
+  { label: "5 Marla", area: 1900, grey: 3400, finishing: 3400 },
+  { label: "7 Marla", area: 2450, grey: 3450, finishing: 3450 },
+  { label: "10 Marla", area: 2900, grey: 3500, finishing: 3500 },
+  { label: "12 Marla", area: 3500, grey: 3350, finishing: 3450 },
+  { label: "1 Kanal", area: 5000, grey: 3200, finishing: 3400 },
+  { label: "2 Kanal", area: 7800, grey: 3200, finishing: 3400 },
 ];
 
 const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
@@ -55,8 +55,8 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     plotAreaMax: 816,
     groundFloorAreaMin: 575,
     groundFloorAreaMax: 735,
-    grey: 5000,
-    finishing: 6500,
+    grey: 3200,
+    finishing: 3400,
     mep: 4500,
     furnishing: 4000,
   },
@@ -66,8 +66,8 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     plotAreaMax: 1360,
     groundFloorAreaMin: 900,
     groundFloorAreaMax: 1150,
-    grey: 5000,
-    finishing: 6500,
+    grey: 3200,
+    finishing: 3400,
     mep: 4500,
     furnishing: 4000,
   },
@@ -77,8 +77,8 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     plotAreaMax: 1900,
     groundFloorAreaMin: 1180,
     groundFloorAreaMax: 1520,
-    grey: 5500,
-    finishing: 7000,
+    grey: 3350,
+    finishing: 3450,
     mep: 4800,
     furnishing: 4000,
   },
@@ -88,8 +88,8 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     plotAreaMax: 2722,
     groundFloorAreaMin: 1575,
     groundFloorAreaMax: 2040,
-    grey: 5800,
-    finishing: 7300,
+    grey: 3400,
+    finishing: 3500,
     mep: 4800,
     furnishing: 4000,
   },
@@ -99,8 +99,8 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     plotAreaMax: 5445,
     groundFloorAreaMin: 2925,
     groundFloorAreaMax: 3800,
-    grey: 6000,
-    finishing: 7800,
+    grey: 3500,
+    finishing: 3500,
     mep: 4800,
     furnishing: 4500,
   },
@@ -110,8 +110,8 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     plotAreaMax: 10800,
     groundFloorAreaMin: 4950,
     groundFloorAreaMax: 6500,
-    grey: 6000,
-    finishing: 7800,
+    grey: 3500,
+    finishing: 3500,
     mep: 4800,
     furnishing: 4500,
   },
@@ -478,6 +478,11 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
               <p className="mt-1 font-display text-3xl font-extrabold tabular-nums text-foreground">
                 {formatPKR(total)}
               </p>
+              {lines.length > 1 && totalArea > 0 && (
+                <p className="mt-1 text-xs font-semibold tabular-nums text-primary">
+                  @ {Math.round(total / totalArea).toLocaleString()}/Sq.ft combined
+                </p>
+              )}
               <p className="mt-2 text-xs text-muted-foreground">
                 Exact quote after free site visit.
               </p>
