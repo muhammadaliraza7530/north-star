@@ -38,6 +38,9 @@ const COMMERCIAL_SCOPES: { id: CommercialScopeId; label: string }[] = [
   { id: "furnishing", label: "Furnishing" },
 ];
 
+const GREY_RATE_RANGE = { min: 3200, max: 3500 } as const;
+const FINISHING_RATE_RANGE = { min: 6600, max: 7000 } as const;
+
 const RESIDENTIAL_PRESETS: ResidentialPlotPreset[] = [
   { label: "3.5 Marla", area: 1430, grey: 3400, finishing: 6800 },
   { label: "5 Marla", area: 1900, grey: 3400, finishing: 6800 },
@@ -129,6 +132,12 @@ function formatPKR(amount: number): string {
   return `PKR ${Math.round(amount).toLocaleString("en-PK", { maximumFractionDigits: 0 })}`;
 }
 
+function getScopeRange(id: CommercialScopeId, fallbackRate: number) {
+  if (id === "grey") return GREY_RATE_RANGE;
+  if (id === "finishing") return FINISHING_RATE_RANGE;
+  return { min: fallbackRate, max: fallbackRate };
+}
+
 function calculateResidential(
   preset: ResidentialPlotPreset,
   selectedScopes: ResidentialScopeId[],
@@ -137,16 +146,23 @@ function calculateResidential(
   const safeArea = Number.isFinite(areaInput) ? Math.max(areaInput, 0) : 0;
   const lines = RESIDENTIAL_SCOPES.filter((s) => selectedScopes.includes(s.id)).map((scope) => {
     const rate = preset[scope.id];
+    const range = getScopeRange(scope.id, rate);
     return {
       label: scope.label,
       rate,
+      minRate: range.min,
+      maxRate: range.max,
       area: safeArea,
       amount: safeArea * rate,
+      minAmount: safeArea * range.min,
+      maxAmount: safeArea * range.max,
     };
   });
   return {
     lines,
     total: lines.reduce((sum, line) => sum + line.amount, 0),
+    minTotal: lines.reduce((sum, line) => sum + line.minAmount, 0),
+    maxTotal: lines.reduce((sum, line) => sum + line.maxAmount, 0),
     totalArea: safeArea,
   };
 }
@@ -162,16 +178,23 @@ function calculateCommercial(
   const totalArea = safeFloorArea * safeFloors;
   const lines = COMMERCIAL_SCOPES.filter((s) => selectedScopes.includes(s.id)).map((scope) => {
     const rate = preset[scope.id];
+    const range = getScopeRange(scope.id, rate);
     return {
       label: scope.label,
       rate,
+      minRate: range.min,
+      maxRate: range.max,
       area: totalArea,
       amount: totalArea * rate,
+      minAmount: totalArea * range.min,
+      maxAmount: totalArea * range.max,
     };
   });
   return {
     lines,
     total: lines.reduce((sum, line) => sum + line.amount, 0),
+    minTotal: lines.reduce((sum, line) => sum + line.minAmount, 0),
+    maxTotal: lines.reduce((sum, line) => sum + line.maxAmount, 0),
     totalArea,
   };
 }
@@ -230,7 +253,7 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
   const activeResArea = customResArea ?? selectedRes.area;
   const activeComFloorArea = customComFloorArea ?? selectedCom.groundFloorAreaMax;
 
-  const { lines, total, totalArea } = useMemo(
+  const { lines, total, minTotal, maxTotal, totalArea } = useMemo(
     () =>
       category === "residential"
         ? calculateResidential(selectedRes, resScopes, activeResArea)
@@ -448,7 +471,17 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
               ? resScopes.includes("finishing")
               : comScopes.includes("finishing")) && (
               <p className="mt-2 text-[0.7rem] leading-relaxed text-muted-foreground">
-                Finishing package includes grey structure &amp; complete finish.
+                Finishing package includes grey structure &amp; complete finish (PKR{" "}
+                {FINISHING_RATE_RANGE.min.toLocaleString()} –{" "}
+                {FINISHING_RATE_RANGE.max.toLocaleString()}/Sq.ft).
+              </p>
+            )}
+            {(category === "residential"
+              ? resScopes.includes("grey")
+              : comScopes.includes("grey")) && (
+              <p className="mt-2 text-[0.7rem] leading-relaxed text-muted-foreground">
+                Grey structure rate range: PKR {GREY_RATE_RANGE.min.toLocaleString()} –{" "}
+                {GREY_RATE_RANGE.max.toLocaleString()}/Sq.ft.
               </p>
             )}
           </div>
@@ -499,6 +532,11 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
               {lines.length > 1 && totalArea > 0 && (
                 <p className="mt-1 text-xs font-semibold tabular-nums text-primary">
                   @ {Math.round(total / totalArea).toLocaleString()}/Sq.ft combined
+                </p>
+              )}
+              {maxTotal > minTotal && totalArea > 0 && (
+                <p className="mt-1.5 text-[0.7rem] font-medium tabular-nums text-muted-foreground">
+                  Range: {formatPKR(minTotal)} – {formatPKR(maxTotal)}
                 </p>
               )}
               <p className="mt-2 text-xs text-muted-foreground">
