@@ -39,13 +39,13 @@ const COMMERCIAL_SCOPES: { id: CommercialScopeId; label: string }[] = [
 ];
 
 const RESIDENTIAL_PRESETS: ResidentialPlotPreset[] = [
-  { label: "3.5 Marla", area: 1430, grey: 3400, finishing: 3400 },
-  { label: "5 Marla", area: 1900, grey: 3400, finishing: 3400 },
-  { label: "7 Marla", area: 2450, grey: 3450, finishing: 3450 },
-  { label: "10 Marla", area: 2900, grey: 3500, finishing: 3500 },
-  { label: "12 Marla", area: 3500, grey: 3350, finishing: 3450 },
-  { label: "1 Kanal", area: 5000, grey: 3200, finishing: 3400 },
-  { label: "2 Kanal", area: 7800, grey: 3200, finishing: 3400 },
+  { label: "3.5 Marla", area: 1430, grey: 3400, finishing: 6800 },
+  { label: "5 Marla", area: 1900, grey: 3400, finishing: 6800 },
+  { label: "7 Marla", area: 2450, grey: 3450, finishing: 6900 },
+  { label: "10 Marla", area: 2900, grey: 3500, finishing: 7000 },
+  { label: "12 Marla", area: 3500, grey: 3350, finishing: 6800 },
+  { label: "1 Kanal", area: 5000, grey: 3200, finishing: 6600 },
+  { label: "2 Kanal", area: 7800, grey: 3200, finishing: 6600 },
 ];
 
 const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
@@ -56,7 +56,7 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     groundFloorAreaMin: 575,
     groundFloorAreaMax: 735,
     grey: 3200,
-    finishing: 3400,
+    finishing: 6600,
     mep: 4500,
     furnishing: 4000,
   },
@@ -67,7 +67,7 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     groundFloorAreaMin: 900,
     groundFloorAreaMax: 1150,
     grey: 3200,
-    finishing: 3400,
+    finishing: 6600,
     mep: 4500,
     furnishing: 4000,
   },
@@ -78,7 +78,7 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     groundFloorAreaMin: 1180,
     groundFloorAreaMax: 1520,
     grey: 3350,
-    finishing: 3450,
+    finishing: 6800,
     mep: 4800,
     furnishing: 4000,
   },
@@ -89,7 +89,7 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     groundFloorAreaMin: 1575,
     groundFloorAreaMax: 2040,
     grey: 3400,
-    finishing: 3500,
+    finishing: 6900,
     mep: 4800,
     furnishing: 4000,
   },
@@ -100,7 +100,7 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     groundFloorAreaMin: 2925,
     groundFloorAreaMax: 3800,
     grey: 3500,
-    finishing: 3500,
+    finishing: 7000,
     mep: 4800,
     furnishing: 4500,
   },
@@ -111,7 +111,7 @@ const COMMERCIAL_PRESETS: CommercialPlotPreset[] = [
     groundFloorAreaMin: 4950,
     groundFloorAreaMax: 6500,
     grey: 3500,
-    finishing: 3500,
+    finishing: 7000,
     mep: 4800,
     furnishing: 4500,
   },
@@ -176,7 +176,18 @@ function calculateCommercial(
   };
 }
 
-function toggleItem<T>(list: T[], item: T): T[] {
+function toggleCommercialScope(
+  list: CommercialScopeId[],
+  item: CommercialScopeId,
+): CommercialScopeId[] {
+  if (item === "grey" || item === "finishing") {
+    const other: CommercialScopeId = item === "grey" ? "finishing" : "grey";
+    const withoutOther = list.filter((x) => x !== other);
+    if (withoutOther.includes(item)) {
+      return withoutOther.length > 1 ? withoutOther.filter((x) => x !== item) : withoutOther;
+    }
+    return [item, ...withoutOther];
+  }
   return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 }
 
@@ -201,8 +212,8 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
   const [customResArea, setCustomResArea] = useState<number | null>(null);
   const [customComFloorArea, setCustomComFloorArea] = useState<number | null>(null);
   const [floors, setFloors] = useState(1);
-  const [resScopes, setResScopes] = useState<ResidentialScopeId[]>(["grey", "finishing"]);
-  const [comScopes, setComScopes] = useState<CommercialScopeId[]>(["grey", "finishing"]);
+  const [resScopes, setResScopes] = useState<ResidentialScopeId[]>(["finishing"]);
+  const [comScopes, setComScopes] = useState<CommercialScopeId[]>(["finishing"]);
 
   useEffect(() => {
     if (!open) return;
@@ -416,7 +427,7 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
                     <button
                       key={scope.id}
                       type="button"
-                      onClick={() => setResScopes((prev) => toggleItem(prev, scope.id))}
+                      onClick={() => setResScopes([scope.id])}
                       className={optionBtnClass(resScopes.includes(scope.id))}
                     >
                       {scope.label}
@@ -426,13 +437,20 @@ export function CostCalculatorDialog({ open, onClose }: { open: boolean; onClose
                     <button
                       key={scope.id}
                       type="button"
-                      onClick={() => setComScopes((prev) => toggleItem(prev, scope.id))}
+                      onClick={() => setComScopes((prev) => toggleCommercialScope(prev, scope.id))}
                       className={optionBtnClass(comScopes.includes(scope.id))}
                     >
                       {scope.label}
                     </button>
                   ))}
             </div>
+            {(category === "residential"
+              ? resScopes.includes("finishing")
+              : comScopes.includes("finishing")) && (
+              <p className="mt-2 text-[0.7rem] leading-relaxed text-muted-foreground">
+                Finishing package includes grey structure &amp; complete finish.
+              </p>
+            )}
           </div>
 
           <div className="rounded-xl border border-primary/40 bg-primary/10 p-5">
